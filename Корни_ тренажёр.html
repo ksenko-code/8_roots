@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Корни: тренажёр</title>
+<meta name="claude:search" content="Интерактивный тренажёр по алгебре 8 класса: квадратные корни, уравнения x² = a, нули функций и график y = √x. Ученик вводит ответы, получает подсказки и проверку; ошибочные темы урока отмечены оранжевыми галочками. Вторая вкладка — игра для заучивания таблицы квадратов до 20. Выглядит как тетрадь в клетку.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дружелюбная рабочая тетрадь, без детскости
+   IDEA: тетрадь в клетку, проверенная учителем: оранжевые галочки — места ошибок
+   PICTURE: сам тренажёр — карточки заданий; графики параболы и y=√x появляются после ответа
+   COLOUR+TYPE: бумага, синие чернила, оранжевая учительская ручка, зелёный — верно; Golos Text + Caveat
+   LAYOUT: вкладки сверху, липкая полоса прогресса, блоки один под другим */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf5,#14171e);--card:light-dark(#ffffff,#1c2029);--ink:light-dark(#1d2433,#e6e9f0);--mute:light-dark(#5d6577,#9aa3b5);--pen:light-dark(#2346a8,#8fb0ff);--or:light-dark(#e97a10,#ffa04d);--orb:light-dark(#fff1e2,#3a2a1a);--gr:light-dark(#178a5c,#4fd39a);--grb:light-dark(#e6f6ee,#173126);--grid:light-dark(rgba(35,70,168,.09),rgba(143,176,255,.07));--bd:light-dark(#d9dce6,#30364a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:920px;margin:0 auto;padding:0 max(4vw,14px)}
+.rt{white-space:nowrap}.rt>span{border-top:1.6px solid currentColor;padding:0 3px;margin-left:1px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.86em;line-height:1.15;margin:0 2px}.fr>span:first-child{border-bottom:1.4px solid currentColor;padding:0 2px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 6px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 8px;text-wrap:balance;letter-spacing:-.01em}
+h1 .hand{font-family:Caveat,cursive;color:var(--pen);font-size:1.15em}
+.lead{color:var(--mute);margin:0 0 16px;max-width:62ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:2px solid var(--pen);background:transparent;color:var(--pen);border-radius:999px;padding:9px 18px;min-height:44px;font-weight:600}
+.tab[aria-selected=true]{background:var(--pen);color:var(--bg)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);padding:10px 0;margin-top:14px;border-bottom:1px solid var(--bd)}
+.bar .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.meter{flex:1 1 200px;height:12px;border-radius:99px;background:var(--bd);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--gr);transition:width .5s}
+.score{font-weight:800;white-space:nowrap}
+.legend{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.tick{display:inline-block;width:22px;height:22px;flex:none}
+</style>
+<div class="wrap">
+<header>
+  <h1>Квадратные корни <span class="hand">— закрепляем</span></h1>
+  <p class="lead">Около 30 минут. Сначала думай, потом жми «Проверить». Если ответ дробь, пиши через «/» (5/3). Если корней несколько, через «;» или с ± (±7). Если корней нет или выражение не имеет смысла, пиши «нет».</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-main" aria-selected="true">Тренажёр</button>
+    <button class="tab" role="tab" id="t-sq" aria-selected="false">Квадраты до 20</button>
+  </div>
+</header>
+</div>
+
+<div id="main">
+<div class="bar"><div class="wrap row">
+  <span class="score" id="score">0 / 0</span>
+  <div class="meter"><i id="meterI"></i></div>
+  <span class="legend"><svg class="tick" viewBox="0 0 24 24"><path d="M3 13c3 2 5 5 6 7 3-7 7-12 12-16" fill="none" stroke="var(--or)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>здесь были ошибки на уроке</span>
+</div></div>
+
+<style>
+.blk{background:var(--card);border:1.5px solid var(--bd);border-radius:18px;padding:20px clamp(14px,3vw,26px);margin:22px 0;box-shadow:0 2px 0 var(--bd)}
+.blk.err{border-color:color-mix(in srgb,var(--or) 55%,var(--bd))}
+.bh{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:34px;height:34px;border-radius:10px;background:var(--pen);color:var(--bg);display:grid;place-items:center;font-weight:800}
+.blk h2{font-size:21px;line-height:1.2;margin:4px 0 6px;flex:1}
+.rule{background:color-mix(in srgb,var(--pen) 8%,transparent);border-left:4px solid var(--pen);padding:8px 12px;border-radius:0 10px 10px 0;margin:6px 0 14px;font-size:15px}
+.blk.err .rule{background:var(--orb);border-color:var(--or)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.it{border:1.5px dashed var(--bd);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.it .q{font-size:18px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:34px}
+.it .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.it input{font:inherit;font-size:17px;width:100%;max-width:170px;min-height:44px;padding:6px 10px;border:2px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink)}
+.it input.sm{max-width:64px;text-align:center}
+.ch{border:2px solid var(--bd);background:var(--bg);color:var(--ink);border-radius:10px;min-height:44px;padding:6px 12px}
+.ch[aria-pressed=true]{border-color:var(--pen);background:color-mix(in srgb,var(--pen) 14%,transparent);font-weight:600}
+.it.ok{border-style:solid;border-color:var(--gr);background:var(--grb)}
+.it.ok input,.it.ok .ch{border-color:var(--gr);pointer-events:none}
+.it.bad{border-style:solid;border-color:var(--or);background:var(--orb)}
+.hint{font-size:14px;color:var(--or);display:none}.it.bad .hint{display:block}
+.show{font-size:14px;border:0;background:none;color:var(--pen);text-decoration:underline;padding:0;text-align:left;min-height:28px;display:none}
+.it.bad.t2 .show{display:block}
+.ansv{font-weight:700;color:var(--pen);font-size:15px}
+.foot{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.chk{background:var(--pen);color:var(--bg);border:0;border-radius:12px;min-height:46px;padding:8px 22px;font-weight:700}
+.res{font-family:Caveat,cursive;font-size:24px;color:var(--gr)}
+.res.bad{color:var(--or)}
+.fig{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
+.fig svg{width:100%;max-width:420px;height:auto;display:block}
+.fig .cap{font-size:14px;color:var(--mute);text-align:center}
+.reset{margin:10px 0 60px;background:none;border:1.5px solid var(--bd);color:var(--mute);border-radius:10px;min-height:44px;padding:6px 16px}
+</style>
+<div class="wrap" id="blocks"></div>
+<div class="wrap"><button class="reset" id="reset">Начать заново</button></div>
+</div>
+
+<style>
+#sq{display:none;padding-bottom:60px}
+.game{background:var(--card);border:1.5px solid var(--bd);border-radius:22px;padding:22px clamp(14px,3vw,30px);margin:22px 0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
+@media(max-width:700px){.game{grid-template-columns:minmax(0,1fr)}}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.mode{border:2px solid var(--bd);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:44px}
+.mode[aria-pressed=true]{border-color:var(--pen);color:var(--pen);font-weight:700}
+.qbig{font-size:clamp(44px,9vw,72px);font-weight:800;line-height:1.1;color:var(--pen);margin:6px 0 12px;white-space:nowrap}
+.qbig .rt>span{border-top-width:4px}
+.ansrow{display:flex;gap:10px;flex-wrap:wrap}
+.ansrow input{font:inherit;font-size:28px;width:180px;min-height:56px;padding:6px 14px;border:2.5px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--ink)}
+.ansrow input.ok{border-color:var(--gr)}.ansrow input.bad{border-color:var(--or)}
+.msg{min-height:52px;margin-top:10px;font-size:16px}
+.msg b{color:var(--or)}
+.stat{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:15px;margin-top:6px}
+.stat b{color:var(--ink);font-size:20px}
+.cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.cell{border:1.5px solid var(--bd);border-radius:10px;padding:6px 2px;text-align:center;background:var(--bg);font-size:14px;line-height:1.2}
+.cell b{display:block;font-size:18px}
+.cell.m1{border-color:color-mix(in srgb,var(--gr) 50%,var(--bd))}
+.cell.m2{background:var(--grb);border-color:var(--gr)}
+.cell.m2 b{color:var(--gr)}
+.peek{margin-top:12px;border:2px dashed var(--bd);background:none;color:var(--mute);border-radius:12px;min-height:44px;padding:6px 14px;width:100%;user-select:none;-webkit-user-select:none;touch-action:none}
+.cells.peeking .cell b{visibility:visible!important;color:var(--mute)}
+.tricks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.trick{background:var(--card);border:1.5px solid var(--bd);border-radius:16px;padding:14px 16px}
+.trick h3{margin:0 0 4px;font-size:17px}
+.trick p{margin:0;font-size:15px;color:var(--mute)}
+.trick .hand{font-family:Caveat,cursive;font-size:24px;color:var(--pen)}
+</style>
+<div id="sq"><div class="wrap">
+  <div class="game">
+    <div>
+      <div class="modes" id="modes">
+        <button class="mode" data-m="sq" aria-pressed="true">n²</button>
+        <button class="mode" data-m="rt" aria-pressed="false">√ числа</button>
+        <button class="mode" data-m="mix" aria-pressed="false">вперемешку</button>
+        <button class="mode" data-m="dec" aria-pressed="false">с запятой</button>
+      </div>
+      <div class="qbig" id="qbig">…</div>
+      <form class="ansrow" id="sqf"><input id="sqin" inputmode="decimal" autocomplete="off" aria-label="Ответ"><button class="chk">Ответ</button></form>
+      <div class="msg" id="msg">Каждое число нужно решить верно 2 раза подряд — тогда клетка станет зелёной.</div>
+      <div class="stat"><span>серия <b id="streak">0</b></span><span>лучшая <b id="best">0</b></span><span>выучено <b id="learned">0</b> / 20</span></div>
+    </div>
+    <div>
+      <div class="cells" id="cells"></div>
+      <button class="peek" id="peek">Держи, чтобы подсмотреть таблицу</button>
+    </div>
+  </div>
+  <div class="tricks">
+    <div class="trick"><h3>От 11 до 19</h3><p><span class="hand">13² = 100 + 60 + 9 = 169</span><br>100, плюс двадцать раз по единицам, плюс квадрат единиц.</p></div>
+    <div class="trick"><h3>Оканчивается на 5</h3><p><span class="hand">15²: 1·2 = 2 → 225</span><br>Десятки умножь на следующее число и припиши 25.</p></div>
+    <div class="trick"><h3>Рядом с 20</h3><p><span class="hand">19² = 400 − 40 + 1 = 361</span><br>(20 − 1)² = 20² − 2·20 + 1.</p></div>
+    <div class="trick"><h3>С запятой</h3><p><span class="hand">1,3² = 1,69 · 0,13² = 0,0169</span><br>Знаков после запятой становится вдвое больше.</p></div>
+  </div>
+</div></div>
+
+<script>
+{
+const R=x=>`<span class="rt">√<span>${x}</span></span>`;
+const F=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const M=(w,a,b)=>`${w}${F(a,b)}`;
+const fmt=x=>{const v=Math.round(x*1e8)/1e8;return String(v).replace('.',',').replace('-','−')};
+const YN=['верно','неверно'],DN=['да','нет'];
+
+const B=[
+{t:'Корень из суммы — не сумма корней',e:1,r:`${R('a + b')} ≠ ${R('a')} + ${R('b')}. Сначала посчитай всё, что под корнем, и только потом извлекай корень.`,i:[
+ {q:`${R('9 + 16')} =`,t:'num',a:5,h:'9 + 16 = ? А теперь корень.'},
+ {q:`${R('9')} + ${R('16')} =`,t:'num',a:7,h:'Каждый корень отдельно, потом сложи.'},
+ {q:`${R('6² + 8²')} =`,t:'num',a:10,h:'36 + 64 = ?'},
+ {q:`${R('1 + '+F(9,16))} =`,t:'num',a:1.25,s:'5/4',h:'1 = 16/16. Сложи, потом корень из числителя и из знаменателя.'},
+ {q:`${R(M(2,7,9))} =`,t:'num',a:5/3,s:'5/3',h:'Переведи смешанное число в неправильную дробь.'}]},
+{t:'Корень из десятичной дроби',e:1,r:'Проверяй возведением в квадрат: 0,3² = 0,09. Знаков после запятой становится вдвое больше, поэтому под корнем их должно быть чётное число.',i:[
+ {q:`${R('0,09')} = 0,3`,t:'ch',o:YN,a:0,h:'Возведи 0,3 в квадрат.'},
+ {q:`${R('0,9')} = 0,3`,t:'ch',o:YN,a:1,h:'0,3² = ? Сравни с 0,9.'},
+ {q:`${R('0,0049')} = 0,07`,t:'ch',o:YN,a:0,h:'0,07 · 0,07 = ?'},
+ {q:`${R('1,6')} = 0,4`,t:'ch',o:YN,a:1,h:'0,4² = 0,16 — это не 1,6.'},
+ {q:`${R('0,16')} = 0,4`,t:'ch',o:YN,a:0,h:'0,4 · 0,4 = ?'},
+ {q:`${R('0,036')} = 0,06`,t:'ch',o:YN,a:1,h:'0,06² — сколько знаков после запятой?'},
+ {q:`${R('0,81')} =`,t:'num',a:.9,h:'Какое число в квадрате даёт 0,81?'},
+ {q:`${R('0,0025')} =`,t:'num',a:.05,h:'4 знака после запятой → в ответе 2.'},
+ {q:`${R('1,21')} =`,t:'num',a:1.1,h:'11² = 121.'}]},
+{t:'√(a²) = |a| и «имеет ли смысл?»',e:1,r:'Арифметический корень всегда ≥ 0. Под корнем не может стоять отрицательное число. Если выражение не имеет смысла, пиши «нет».',i:[
+ {q:`${R('(−10)²')} =`,t:'nn',a:10,h:'(−10)² = 100. Корень всегда ≥ 0.'},
+ {q:`${R('(−7)²')} =`,t:'nn',a:7,h:'Сначала квадрат под корнем.'},
+ {q:`(−${R('5')})² =`,t:'nn',a:5,h:'Минус внутри скобки, а квадрат отрицательного числа положителен.'},
+ {q:`−(${R('5')})² =`,t:'nn',a:-5,h:'Минус стоит снаружи скобки.'},
+ {q:`${R('−9')} =`,t:'nn',a:'нет',h:'Может ли под корнем быть отрицательное число?'},
+ {q:`${R('−3²')} =`,t:'nn',a:'нет',h:'−3² — это −(3²) = −9, а не (−3)².'},
+ {q:`${R('(−25)·(−4)')} =`,t:'nn',a:10,h:'Сначала посчитай произведение под корнем.'},
+ {q:`${R('−25')} · ${R('−4')} =`,t:'nn',a:'нет',h:'√a · √b = √(ab) верно только при a ≥ 0 и b ≥ 0.'}]},
+{t:'Дроби: умножение и вычитание',e:1,r:'При умножении сокращай крест-накрест. При сложении и вычитании приводи к общему знаменателю — знаменатели не складываются!',i:[
+ {q:`−${F(3,7)} · ${F(7,5)} =`,t:'num',a:-3/5,s:'−3/5',h:'Семёрки сокращаются.'},
+ {q:`−${F(4,5)} − ${F(3,5)} =`,t:'num',a:-7/5,s:'−7/5',h:'Знаменатели одинаковые — складываем только числители (оба с минусом).'},
+ {q:`${F(1,3)} + ${F(2,6)} =`,t:'num',a:2/3,s:'2/3',h:'Сократи 2/6 или приведи 1/3 к шестым.'},
+ {q:`${R(F(9,16))} − ${F(2,5)} · ${R(M(2,1,4))} =`,t:'num',a:3/20,s:'3/20',h:'2¼ = 9/4. Сначала умножение, потом вычитание.'},
+ {q:`${R(M(1,11,25))} · ${F(5,12)} − ${R(F(4,9))} =`,t:'num',a:-1/6,s:'−1/6',h:'1 11/25 = 36/25. Сократи, потом общий знаменатель 6.'}]},
+{t:'Уравнение x² = a',e:1,r:'Квадрат любого числа ≥ 0. Значит, при a > 0 два корня ±√a, при a = 0 один корень, при a < 0 корней нет.',i:[
+ {q:'x² = 49',t:'set',a:[-7,7],h:'Не забудь второй, отрицательный корень.'},
+ {q:'x² = −4',t:'set',a:'нет',h:'Может ли квадрат быть отрицательным?'},
+ {q:'x² = 0',t:'set',a:[0],h:'Какое число в квадрате даёт 0?'},
+ {q:'x² = 0,16',t:'set',a:[-.4,.4],h:'0,4² = 0,16. А ещё?'},
+ {q:`x² = ${M(1,9,16)}`,t:'set',a:[-1.25,1.25],s:'±5/4',h:'Переведи в неправильную дробь: 25/16.'},
+ {q:'x² = −0,25',t:'set',a:'нет',h:'Справа отрицательное число.'}]},
+{t:'Аналогия с графиком: y = x² и y = a',g:'par',r:'Корни уравнения x² = a — это абсциссы точек, где парабола y = x² пересекается с прямой y = a. Сначала ответь, сколько корней, а потом посмотри на график.',i:[
+ {q:'x² = 4: сколько корней?',t:'cnt',a:2,av:4,h:'Прямая y = 4 выше вершины параболы.'},
+ {q:'x² = 0: сколько корней?',t:'cnt',a:1,av:0,h:'Прямая y = 0 проходит через вершину.'},
+ {q:'x² = −2: сколько корней?',t:'cnt',a:0,av:-2,h:'Прямая y = −2 ниже вершины параболы.'},
+ {q:'x² = 6,25: корни',t:'set',a:[-2.5,2.5],av:6.25,h:'25² = 625 → 2,5² = 6,25.'},
+ {q:'Два корня, когда a …',t:'ch',o:['> 0','= 0','< 0'],a:0,h:'Где прямая пересекает обе ветви?'}]},
+{t:'Нули функции = корни уравнения',r:'Нуль функции — значение x, при котором y = 0. Подставь 0 вместо y и реши уравнение. Это та же задача, что и в блоке 5.',i:[
+ {q:'y = x² − 25',t:'set',a:[-5,5],h:'x² − 25 = 0 → x² = 25.'},
+ {q:'y = x² + 9',t:'set',a:'нет',h:'x² = −9 — бывает?'},
+ {q:'y = x² − 0,49',t:'set',a:[-.7,.7],h:'x² = 0,49.'},
+ {q:'y = 2x² − 18',t:'set',a:[-3,3],h:'2x² = 18 → x² = ?'},
+ {q:`y = ${R('x')} − 5`,t:'set',a:[25],h:'√x = 5 → x = ? (корень один — √x не бывает отрицательным)'},
+ {q:`y = ${R('x')} + 2`,t:'set',a:'нет',h:'√x = −2 — бывает?'}]},
+{t:'Лежит ли точка на графике y = √x?',g:'sqrt',r:'Подставь x в формулу: если √x равно y точки, она лежит на графике. Помни: x ≥ 0 и y ≥ 0.',i:[
+ {q:'A(16; 4)',t:'ch',o:DN,a:0,pt:[16,4],h:'√16 = ?'},
+ {q:'B(0,09; 0,3)',t:'ch',o:DN,a:0,pt:[.09,.3],h:'√0,09 = ?'},
+ {q:'C(0,9; 0,3)',t:'ch',o:DN,a:1,pt:[.9,.3],h:'0,3² = 0,09, а не 0,9.'},
+ {q:'D(−4; 2)',t:'ch',o:DN,a:1,pt:[-4,2],h:'√(−4) — имеет смысл?'},
+ {q:'E(25; −5)',t:'ch',o:DN,a:1,pt:[25,-5],h:'Может ли √x быть отрицательным?'},
+ {q:'F(0; 0)',t:'ch',o:DN,a:0,pt:[0,0],h:'√0 = ?'}]},
+{t:'Корень на числовой прямой',r:'Найди ближайшие точные квадраты слева и справа: 36 < 40 < 49, значит 6 < √40 < 7.',i:[
+ {q:`${R('40')} между`,t:'pair',a:[6,7],h:'Какие квадраты рядом с 40?'},
+ {q:`${R('90')} между`,t:'pair',a:[9,10],h:'81 < 90 < ?'},
+ {q:`${R('150')} между`,t:'pair',a:[12,13],h:'12² = 144.'},
+ {q:`${R('0,5')} между`,t:'pair',a:[0,1],h:'0,5 больше 0², но меньше 1².'},
+ {q:`${R('300')} между`,t:'pair',a:[17,18],h:'17² = 289.'}]},
+{t:'Уравнения с корнем',r:'1) Оставь корень один. 2) Проверь: справа число ≥ 0? Если нет — корней нет. 3) Возведи обе части в квадрат и реши.',i:[
+ {q:`3${R('x')} − 2 = 0`,t:'nn',a:4/9,s:'4/9',h:'√x = 2/3, теперь в квадрат.'},
+ {q:`${R('x')} + 1 = 0`,t:'nn',a:'нет',h:'√x = −1 — бывает?'},
+ {q:`${R('3x − 1')} = 1`,t:'nn',a:2/3,s:'2/3',h:'3x − 1 = 1.'},
+ {q:`${R('12 − x')} = 6`,t:'nn',a:-24,h:'12 − x = 36. Знак у x!'},
+ {q:`${R('12 + x')} − 7 = 3`,t:'nn',a:88,h:'Сначала перенеси 7: √(12 + x) = 10.'},
+ {q:`16 − ${R('x − 2')} = 7`,t:'nn',a:83,h:'√(x − 2) = 9.'}]}
+];
+
+const KEY='korni-trener-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const pn=s=>{s=String(s).trim().replace(/\s+/g,'').replace(/[−–]/g,'-').replace(/,/g,'.');if(!s)return NaN;const m=s.match(/^([+-]?)(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(m){const v=+m[2]/+m[3];return m[1]==='-'?-v:v}return /^[+-]?\d+(\.\d+)?$/.test(s)?+s:NaN};
+const none=s=>/нет|∅|ø|не\s*имеет/i.test(s);
+const eq=(a,b)=>Math.abs(a-b)<1e-9;
+const pset=s=>{if(none(s))return'none';s=s.replace(/[xх]\s*[12₁₂]?\s*=/gi,'').replace(/\+-|\+\/-/g,'±');const o=[];for(let p of s.split(/;|\sи\s|,\s+/)){p=p.trim();if(!p)continue;if(p[0]==='±'){const v=pn(p.slice(1));o.push(v,-v)}else o.push(pn(p))}if(!o.length||o.some(isNaN))return null;return o.sort((a,b)=>a-b).filter((v,i,a)=>!i||!eq(v,a[i-1]))};
+function ok(it,v){switch(it.t){
+ case'num':return eq(pn(v),it.a);
+ case'nn':return it.a==='нет'?none(v):eq(pn(v),it.a);
+ case'cnt':return pn(v)===it.a;
+ case'ch':return v===String(it.a);
+ case'pair':{const[x,y]=v.split('|').map(pn);return x===it.a[0]&&y===it.a[1]}
+ case'set':{const p=pset(v);if(it.a==='нет')return p==='none';return Array.isArray(p)&&p.length===it.a.length&&p.every((x,i)=>eq(x,it.a[i]))}}}
+const ans=it=>it.s||(it.t==='ch'?it.o[it.a]:it.t==='pair'?it.a.join(' и '):it.a==='нет'?'нет':it.t==='set'?(it.a.length===2?'±'+fmt(it.a[1]):fmt(it.a[0])):fmt(it.a));
+
+const tickSvg='<svg class="tick" viewBox="0 0 24 24" aria-label="здесь были ошибки"><path d="M3 13c3 2 5 5 6 7 3-7 7-12 12-16" fill="none" stroke="var(--or)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function ctl(it,id){
+ if(it.t==='ch')return it.o.map((o,k)=>`<button class="ch" data-v="${k}" aria-pressed="false">${o}</button>`).join('');
+ if(it.t==='pair')return `<input class="sm" inputmode="numeric" aria-label="от"> и <input class="sm" inputmode="numeric" aria-label="до">`;
+ return `<input autocomplete="off" aria-label="ответ" ${it.t==='cnt'?'inputmode="numeric"':''}>`}
+document.getElementById('blocks').innerHTML=B.map((b,bi)=>`<section class="blk${b.e?' err':''}" data-b="${bi}">
+ <div class="bh"><span class="num">${bi+1}</span><h2>${b.t}</h2>${b.e?tickSvg:''}</div>
+ <div class="rule">${b.r}</div>
+ <div class="items">${b.i.map((it,ii)=>`<div class="it" data-id="${bi}-${ii}"><div class="q">${it.q}</div><div class="ctl">${ctl(it)}</div><div class="hint">${it.h}</div><button class="show">показать ответ</button></div>`).join('')}</div>
+ ${b.g?`<div class="fig"><svg id="g${bi}" viewBox="0 0 330 290" role="img" aria-label="график"></svg><div class="cap" id="c${bi}">График появится после проверки</div></div>`:''}
+ <div class="foot"><button class="chk">Проверить</button><span class="res" aria-live="polite"></span></div></section>`).join('');
+
+const getV=el=>{const c=el.querySelectorAll('input');if(c.length===2)return c[0].value.trim()&&c[1].value.trim()?c[0].value+'|'+c[1].value:'';if(c.length)return c[0].value.trim();const p=el.querySelector('.ch[aria-pressed=true]');return p?p.dataset.v:''};
+const setV=(el,v)=>{const c=el.querySelectorAll('input');if(c.length===2){const[a,b]=v.split('|');c[0].value=a||'';c[1].value=b||''}else if(c.length)c[0].value=v;else el.querySelectorAll('.ch').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
+const paint=(el,st)=>{el.classList.toggle('ok',st.st==='ok');el.classList.toggle('bad',st.st==='bad');el.classList.toggle('t2',(st.n||0)>=2)};
+
+function svgBase(xmin,xmax,ymin,ymax,W,H,p){const sx=(W-2*p)/(xmax-xmin),sy=(H-2*p)/(ymax-ymin);const X=x=>p+(x-xmin)*sx,Y=y=>H-p-(y-ymin)*sy;return{X,Y}}
+function drawPar(bi){const s=document.getElementById('g'+bi);if(!s)return;const {X,Y}=svgBase(-3.6,3.6,-3,8,330,290,18);let g='';
+ for(let x=-3;x<=3;x++)g+=`<line x1="${X(x)}" y1="${Y(-3)}" x2="${X(x)}" y2="${Y(8)}" stroke="var(--grid)" stroke-width="1.4"/>`;
+ for(let y=-3;y<=8;y++)g+=`<line x1="${X(-3.6)}" y1="${Y(y)}" x2="${X(3.6)}" y2="${Y(y)}" stroke="var(--grid)" stroke-width="1.4"/>`;
+ g+=`<line x1="${X(-3.6)}" y1="${Y(0)}" x2="${X(3.6)}" y2="${Y(0)}" stroke="var(--mute)"/><line x1="${X(0)}" y1="${Y(-3)}" x2="${X(0)}" y2="${Y(8)}" stroke="var(--mute)"/>`;
+ g+=`<text x="${X(3.4)}" y="${Y(0)-6}" fill="var(--mute)" font-size="13">x</text><text x="${X(0)+6}" y="${Y(7.7)}" fill="var(--mute)" font-size="13">y</text>`;
+ let d='';for(let x=-2.85;x<=2.851;x+=.05)d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(x*x).toFixed(1);
+ g+=`<path d="${d}" fill="none" stroke="var(--pen)" stroke-width="3"/><text x="${X(1.9)}" y="${Y(7.2)}" fill="var(--pen)" font-size="15" font-weight="700">y = x²</text>`;
+ let shown=0;B[bi].i.forEach((it,ii)=>{const st=S[bi+'-'+ii];if(it.av===undefined||!st||!st.st)return;shown++;const a=it.av;
+  g+=`<line x1="${X(-3.6)}" y1="${Y(a)}" x2="${X(3.6)}" y2="${Y(a)}" stroke="var(--or)" stroke-width="2" stroke-dasharray="6 4"/><text x="${X(-3.5)}" y="${Y(a)-5}" fill="var(--or)" font-size="13" font-weight="700">y = ${fmt(a)}</text>`;
+  if(a>=0){const r=Math.sqrt(a);[...new Set([-r,r])].forEach(x=>g+=`<circle cx="${X(x)}" cy="${Y(a)}" r="6" fill="var(--gr)" stroke="var(--card)" stroke-width="2"/>`)}});
+ s.innerHTML=g;document.getElementById('c'+bi).textContent=shown?'Зелёные точки — корни: сколько точек, столько и корней':'График появится после проверки'}
+function drawSqrt(bi){const s=document.getElementById('g'+bi);if(!s)return;const {X,Y}=svgBase(-6,27,-6.5,6.5,330,290,18);let g='';
+ for(let x=-5;x<=25;x+=5)g+=`<line x1="${X(x)}" y1="${Y(-6.5)}" x2="${X(x)}" y2="${Y(6.5)}" stroke="var(--grid)" stroke-width="1.4"/><text x="${X(x)+3}" y="${Y(0)+15}" fill="var(--mute)" font-size="11">${x||''}</text>`;
+ for(let y=-6;y<=6;y+=2)g+=`<line x1="${X(-6)}" y1="${Y(y)}" x2="${X(27)}" y2="${Y(y)}" stroke="var(--grid)" stroke-width="1.4"/>`;
+ g+=`<line x1="${X(-6)}" y1="${Y(0)}" x2="${X(27)}" y2="${Y(0)}" stroke="var(--mute)"/><line x1="${X(0)}" y1="${Y(-6.5)}" x2="${X(0)}" y2="${Y(6.5)}" stroke="var(--mute)"/>`;
+ let d='';for(let x=0;x<=26.5;x+=.1)d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(Math.sqrt(x)).toFixed(1);
+ g+=`<path d="${d}" fill="none" stroke="var(--pen)" stroke-width="3"/><text x="${X(16)}" y="${Y(5.6)}" fill="var(--pen)" font-size="15" font-weight="700">y = √x</text>`;
+ let shown=0;B[bi].i.forEach((it,ii)=>{const st=S[bi+'-'+ii];if(!it.pt||!st||!st.st)return;shown++;const[x,y]=it.pt,on=it.a===0;
+  g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="6" fill="${on?'var(--gr)':'var(--or)'}" stroke="var(--card)" stroke-width="2"/><text x="${X(x)+(x>20?-16:8)}" y="${Y(y)-8}" fill="var(--ink)" font-size="14" font-weight="700">${it.q[0]}</text>`});
+ s.innerHTML=g;document.getElementById('c'+bi).textContent=shown?'Зелёные — на графике, оранжевые — нет. B и C рядом, но C не на графике!':'График появится после проверки'}
+const redraw=bi=>{if(B[bi].g==='par')drawPar(bi);if(B[bi].g==='sqrt')drawSqrt(bi)};
+
+function score(){let t=0,c=0;B.forEach((b,bi)=>b.i.forEach((it,ii)=>{t++;if((S[bi+'-'+ii]||{}).st==='ok')c++}));document.getElementById('score').textContent=`${c} / ${t}`;document.getElementById('meterI').style.width=(c/t*100)+'%'}
+
+document.querySelectorAll('.it').forEach(el=>{const st=S[el.dataset.id];if(st){setV(el,st.v||'');paint(el,st)}});
+B.forEach((b,bi)=>redraw(bi));score();
+
+const blocks=document.getElementById('blocks');
+blocks.addEventListener('click',ev=>{
+ const ch=ev.target.closest('.ch');if(ch){const el=ch.closest('.it');if(el.classList.contains('ok'))return;el.querySelectorAll('.ch').forEach(b=>b.setAttribute('aria-pressed',b===ch));return}
+ const sh=ev.target.closest('.show');if(sh){const el=sh.closest('.it'),[bi,ii]=el.dataset.id.split('-').map(Number);sh.outerHTML=`<span class="ansv">Ответ: ${ans(B[bi].i[ii])}</span>`;return}
+ const ck=ev.target.closest('.chk');if(ck)check(ck.closest('.blk'))});
+blocks.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.tagName==='INPUT')check(ev.target.closest('.blk'))});
+function check(sec){const bi=+sec.dataset.b;let filled=0,good=0,all=B[bi].i.length,done=0;
+ sec.querySelectorAll('.it').forEach(el=>{const id=el.dataset.id,ii=+id.split('-')[1],it=B[bi].i[ii];const st=S[id]||(S[id]={});
+  if(st.st==='ok'){done++;return}const v=getV(el);if(!v)return;filled++;st.v=v;
+  if(ok(it,v)){st.st='ok';good++;done++}else{st.st='bad';st.n=(st.n||0)+1}paint(el,st)});
+ save();score();redraw(bi);const r=sec.querySelector('.res');
+ if(done===all){r.className='res';r.textContent='Блок решён! ✓'}
+ else if(!filled){r.className='res bad';r.textContent='Сначала впиши ответы'}
+ else{r.className='res'+(good<filled?' bad':'');r.textContent=good<filled?`Верно ${good} из ${filled}. Прочитай подсказку под оранжевыми.`:`Верно! Осталось ${all-done}.`}}
+
+const rs=document.getElementById('reset');let arm=0;
+rs.onclick=()=>{if(!arm){arm=1;rs.textContent='Точно? Нажми ещё раз';setTimeout(()=>{arm=0;rs.textContent='Начать заново'},3000);return}
+ S={};save();document.querySelectorAll('.it').forEach(el=>{setV(el,'');paint(el,{})});document.querySelectorAll('.res').forEach(r=>r.textContent='');B.forEach((b,bi)=>redraw(bi));score();arm=0;rs.textContent='Начать заново'};
+
+/* ---- вкладки ---- */
+const tm=document.getElementById('t-main'),ts=document.getElementById('t-sq');
+function tab(sq){tm.setAttribute('aria-selected',!sq);ts.setAttribute('aria-selected',sq);document.getElementById('main').style.display=sq?'none':'';document.getElementById('sq').style.display=sq?'block':'none';try{history.replaceState(null,'',sq?'#squares':'#trainer')}catch(e){}if(sq)setTimeout(()=>sqin.focus(),50)}
+tm.onclick=()=>tab(false);ts.onclick=()=>tab(true);
+window.addEventListener('hashchange',()=>tab(location.hash==='#squares'));
+
+/* ---- квадраты до 20 ---- */
+const SK='kvadraty-20-v1';let Q={m:Array(21).fill(0),best:0};try{Q=Object.assign(Q,JSON.parse(localStorage.getItem(SK))||{})}catch(e){}
+const qsave=()=>{try{localStorage.setItem(SK,JSON.stringify(Q))}catch(e){}};
+let mode='sq',cur=null,streak=0,miss=0;
+const sqin=document.getElementById('sqin'),qbig=document.getElementById('qbig'),msg=document.getElementById('msg');
+function cells(){document.getElementById('cells').innerHTML=Array.from({length:20},(_,k)=>{const n=k+1,m=Q.m[n];return `<div class="cell m${m}">${n}²<b style="visibility:${m===2?'visible':'hidden'}">${n*n}</b></div>`}).join('');
+ document.getElementById('learned').textContent=Q.m.filter(v=>v===2).length;document.getElementById('best').textContent=Q.best}
+function pick(){const w=[];for(let n=1;n<=20;n++){const k=(Q.m[n]===2?1:Q.m[n]===1?4:7)*(n>10?2:1);for(let j=0;j<k;j++)w.push(n)}let n;do{n=w[Math.floor(Math.random()*w.length)]}while(cur&&n===cur.n&&Math.random()<.85);return n}
+function next(){const n=pick();let m=mode==='mix'?(Math.random()<.5?'sq':'rt'):mode;
+ if(m==='dec'){if(n<2)return next();const k=Math.random()<.6?1:2,b=n/10**k;cur={n,m,a:+(b*b).toFixed(2*k),html:`${fmt(b)}²`}}
+ else if(m==='rt')cur={n,m,a:n,html:R(n*n)};else cur={n,m,a:n*n,html:`${n}²`};
+ qbig.innerHTML=cur.html+' = ?';sqin.value='';sqin.className=''}
+function hintFor(c){const n=c.n;if(c.m==='dec')return `${n}² = ${n*n}, а потом отсчитай знаки после запятой.`;
+ if(c.m==='rt')return `${n}² = ${n*n}.`+(n>10?` Подсказка: последняя цифра ${n*n%10} — какая цифра в квадрате оканчивается на неё?`:'');
+ if(n>10)return `${n}² = 100 + ${20*(n-10)} + ${(n-10)**2} = ${n*n}`;return `${n} · ${n} = ${n*n}`}
+document.getElementById('sqf').addEventListener('submit',e=>{e.preventDefault();if(!sqin.value.trim())return;const v=pn(sqin.value);
+ if(eq(v,cur.a)){streak++;Q.best=Math.max(Q.best,streak);if(cur.m!=='dec'&&!miss)Q.m[cur.n]=Math.min(2,Q.m[cur.n]+1);sqin.className='ok';msg.innerHTML=Q.m[cur.n]===2&&cur.m!=='dec'?`Верно! ${cur.n}² выучено ✓`:'Верно!';miss=0;qsave();cells();document.getElementById('streak').textContent=streak;setTimeout(next,650)}
+ else{streak=0;document.getElementById('streak').textContent=0;sqin.className='bad';if(cur.m!=='dec')Q.m[cur.n]=0;qsave();cells();
+  if(!miss){miss=1;msg.innerHTML=`<b>Не так.</b> Попробуй ещё раз.`}else{msg.innerHTML=`<b>Ответ: ${fmt(cur.a)}.</b> ${hintFor(cur)} Это число скоро повторится.`;miss=0;setTimeout(next,2600)}}});
+document.getElementById('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;mode=b.dataset.m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b));miss=0;next();sqin.focus()});
+const pk=document.getElementById('peek'),cl=document.getElementById('cells');
+const on=e=>{e.preventDefault();cl.classList.add('peeking')},off=()=>cl.classList.remove('peeking');
+pk.addEventListener('pointerdown',on);pk.addEventListener('pointerup',off);pk.addEventListener('pointerleave',off);pk.addEventListener('pointercancel',off);
+cells();next();
+if(location.hash==='#squares')tab(true);
+}
+</script>
+</body>
+</html>
